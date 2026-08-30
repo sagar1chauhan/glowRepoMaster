@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { useI18n } from './hooks/useI18n';
 import { useOfflineSync } from './hooks/useOfflineSync';
+import { useTheme } from './context/ThemeContext';
 import MasterDashboard from './pages/master/MasterDashboard';
 import NodalDashboard from './pages/nodal/NodalDashboard';
 import AdminDashboard from './pages/admin/AdminDashboard';
@@ -38,6 +39,7 @@ import './App.css';
 function AppContent() {
   const { t, lang, toggleLanguage } = useI18n();
   const { isOnline, pendingCount, isSyncing, syncNow } = useOfflineSync();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -105,6 +107,9 @@ function AppContent() {
               </span>
             </div>
           )}
+          <button className="lang-toggle" onClick={toggleTheme} style={{ padding: '4px 8px' }}>
+            {theme === 'dark' ? '☀️' : '🌙'}
+          </button>
           <button className="lang-toggle" onClick={toggleLanguage}>
             {lang === 'en' ? 'हिंदी' : 'English'}
           </button>

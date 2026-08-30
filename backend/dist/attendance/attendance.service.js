@@ -18,13 +18,23 @@ let AttendanceService = class AttendanceService {
         this.db = db;
     }
     async checkin(context, data) {
+        let resolvedMemberId = data.member_id;
+        const uuidRegex = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+        if (!uuidRegex.test(resolvedMemberId)) {
+            const memberQuery = `SELECT id FROM members WHERE phone = $1 LIMIT 1`;
+            const members = await this.db.queryWithContext(memberQuery, [resolvedMemberId], context);
+            if (!members || members.length === 0) {
+                throw new common_1.NotFoundException('Member not found with this phone number');
+            }
+            resolvedMemberId = members[0].id;
+        }
         const query = `
       INSERT INTO attendance (member_id, gym_id)
       VALUES ($1, $2)
       RETURNING *
     `;
         const params = [
-            data.member_id,
+            resolvedMemberId,
             data.gym_id || context.gym_id
         ];
         const result = await this.db.queryWithContext(query, params, context);

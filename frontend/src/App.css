@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-:root {
+:root, [data-theme="dark"] {
   --color-bg: #0f1117;
   --color-surface: #1a1d27;
   --color-surface-hover: #22263a;
@@ -14,9 +14,28 @@
   --color-danger: #ff5252;
   --color-text: #e8eaed;
   --color-text-muted: #8b8fa3;
+  --color-gradient-primary: linear-gradient(135deg, #6c5ce7 0%, rgba(255, 255, 255, 0.1) 100%);
   --radius: 12px;
   --radius-sm: 8px;
   --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="light"] {
+  --color-bg: #f4f6f8;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f0f2f5;
+  --color-border: #e2e8f0;
+  --color-primary: #6c5ce7;
+  --color-primary-glow: rgba(108, 92, 231, 0.2);
+  --color-accent: #00b4db;
+  --color-accent-glow: rgba(0, 180, 219, 0.2);
+  --color-success: #00c853;
+  --color-warning: #f57c00;
+  --color-danger: #e53935;
+  --color-text: #111827;
+  --color-text-muted: #64748b;
+  --color-gradient-primary: linear-gradient(135deg, #6c5ce7 0%, rgba(255, 255, 255, 0.8) 100%);
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 * {
@@ -1041,8 +1060,7 @@ body {
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--color-border);
-  background: rgba(26, 29, 39, 0.6);
-  backdrop-filter: blur(10px);
+  background: var(--color-surface);
 }
 
 .admin-portal-breadcrumbs {
