@@ -19,14 +19,32 @@ let AttendanceService = class AttendanceService {
     }
     async checkin(context, data) {
         let resolvedMemberId = data.member_id;
+        let memberRecord = null;
         const uuidRegex = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
         if (!uuidRegex.test(resolvedMemberId)) {
-            const memberQuery = `SELECT id FROM members WHERE phone = $1 LIMIT 1`;
+            const memberQuery = `SELECT id, gym_id FROM members WHERE phone = $1 LIMIT 1`;
             const members = await this.db.queryWithContext(memberQuery, [resolvedMemberId], context);
             if (!members || members.length === 0) {
                 throw new common_1.NotFoundException('Member not found with this phone number');
             }
-            resolvedMemberId = members[0].id;
+            memberRecord = members[0];
+            resolvedMemberId = memberRecord.id;
+        }
+        else {
+            const memberQuery = `SELECT id, gym_id FROM members WHERE id = $1 LIMIT 1`;
+            const members = await this.db.queryWithContext(memberQuery, [resolvedMemberId], context);
+            if (!members || members.length === 0) {
+                throw new common_1.NotFoundException('Member not found with this ID');
+            }
+            memberRecord = members[0];
+        }
+        let resolvedGymId = data.gym_id;
+        if (resolvedGymId && !uuidRegex.test(resolvedGymId)) {
+            resolvedGymId = undefined;
+        }
+        resolvedGymId = resolvedGymId || context.gym_id || memberRecord.gym_id;
+        if (!resolvedGymId) {
+            throw new Error('Gym ID is missing and could not be resolved');
         }
         const query = `
       INSERT INTO attendance (member_id, gym_id)
@@ -35,7 +53,7 @@ let AttendanceService = class AttendanceService {
     `;
         const params = [
             resolvedMemberId,
-            data.gym_id || context.gym_id
+            resolvedGymId
         ];
         const result = await this.db.queryWithContext(query, params, context);
         return result[0];

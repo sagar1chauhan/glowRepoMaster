@@ -53,14 +53,14 @@ class SyncManager {
    */
   async performCheckin(
     memberId: string,
-    gymId: string,
+    gymId: string | undefined,
     memberName: string,
     token: string,
   ): Promise<{ mode: 'online' | 'offline'; success: boolean }> {
     const checkinData = {
       id: `checkin_${Date.now()}_${Math.random().toString(36).slice(2)}`,
       member_id: memberId,
-      gym_id: gymId,
+      ...(gymId ? { gym_id: gymId } : {}),
       member_name: memberName,
       check_in_time: new Date().toISOString(),
     };

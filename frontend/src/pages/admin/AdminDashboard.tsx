@@ -79,7 +79,7 @@ const AdminDashboard: React.FC = () => {
     const token = localStorage.getItem('glowrep_token') || '';
     const result = await syncManager.performCheckin(
       memberId,
-      'gym_123',
+      undefined,
       'Test Member',
       token
     );
