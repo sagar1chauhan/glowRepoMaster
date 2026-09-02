@@ -10,6 +10,7 @@ import { JobsModule } from './jobs/jobs.module';
 import { MembersModule } from './members/members.module';
 import { AttendanceModule } from './attendance/attendance.module';
 import { SalesModule } from './sales/sales.module';
+import { AiModule } from './ai/ai.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { SalesModule } from './sales/sales.module';
     MembersModule,
     AttendanceModule,
     SalesModule,
+    AiModule,
   ],
   controllers: [AppController],
   providers: [AppService],

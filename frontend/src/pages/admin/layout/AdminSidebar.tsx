@@ -16,6 +16,7 @@ import {
   Info,
   Trophy,
   Dumbbell,
+  Bot,
   Menu,
   X
 } from 'lucide-react';
@@ -66,6 +67,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ collapsed = false, o
     { title: 'DietPlan Management', path: '/admin/diet-plan', icon: <Utensils size={18} /> },
     { title: 'Success Story Lab', path: '/admin/success-stories', icon: <Trophy size={18} /> },
     { title: 'Workout Library', path: '/admin/workout-library', icon: <Dumbbell size={18} /> },
+    { title: 'AI Fitness Coach', path: '/admin/ai-coach', icon: <Bot size={18} /> },
     { header: 'Business Setting' },
     {
       title: 'Team',

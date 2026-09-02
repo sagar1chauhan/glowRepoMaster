@@ -22,6 +22,7 @@ import FeedbackManagement from './pages/admin/feedback/FeedbackManagement';
 import DietPlanManagement from './pages/admin/diet-plan/DietPlanManagement';
 import WorkoutLibrary from './pages/admin/workout-library/WorkoutLibrary';
 import SuccessStories from './pages/admin/success-stories/SuccessStories';
+import AiCoach from './pages/admin/ai-coach/AiCoach';
 import BalanceDueReport from './pages/admin/reports/BalanceDueReport';
 import SalesReport from './pages/admin/reports/SalesReport';
 import ExpiredMembersReport from './pages/admin/reports/ExpiredMembersReport';
@@ -193,6 +194,7 @@ function AppContent() {
             <Route path="diet-plan" element={<DietPlanManagement />} />
             <Route path="workout-library" element={<WorkoutLibrary />} />
             <Route path="success-stories" element={<SuccessStories />} />
+            <Route path="ai-coach" element={<AiCoach />} />
             
             {/* Reports */}
             <Route path="reports/balance-due" element={<BalanceDueReport />} />
