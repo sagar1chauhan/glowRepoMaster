@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { useI18n } from './hooks/useI18n';
 import { useOfflineSync } from './hooks/useOfflineSync';
@@ -37,6 +38,8 @@ import BiometricSettings from './pages/admin/settings/BiometricSettings';
 
 import './App.css';
 
+const MemberRoutes = lazy(() => import('./modules/member'));
+
 function AppContent() {
   const { t, lang, toggleLanguage } = useI18n();
   const { isOnline, pendingCount, isSyncing, syncNow } = useOfflineSync();
@@ -55,6 +58,7 @@ function AppContent() {
 
   const isLoggedIn = !!token;
   const role = user?.role || 'GYM_ADMIN';
+  const isMemberRoute = location.pathname.startsWith('/member');
 
   const handleLogout = () => {
     localStorage.removeItem('glowrep_token');
@@ -81,49 +85,51 @@ function AppContent() {
   return (
     <div className="app-container">
       {/* Top Status Bar — Network & Sync */}
-      <div className={`status-bar ${isOnline ? 'online' : 'offline'}`}>
-        <span className="status-dot" />
-        <span>{isOnline ? t('common.online') : t('common.offline')}</span>
-        {pendingCount > 0 && (
-          <span className="pending-badge">
-            {t('checkin.pendingSync')}: {pendingCount}
-            {isOnline && (
-              <button
-                className="sync-btn"
-                onClick={syncNow}
-                disabled={isSyncing}
-              >
-                {isSyncing ? '⏳' : '🔄'} {t('common.syncNow')}
+      {!isMemberRoute && (
+        <div className={`status-bar ${isOnline ? 'online' : 'offline'}`}>
+          <span className="status-dot" />
+          <span>{isOnline ? t('common.online') : t('common.offline')}</span>
+          {pendingCount > 0 && (
+            <span className="pending-badge">
+              {t('checkin.pendingSync')}: {pendingCount}
+              {isOnline && (
+                <button
+                  className="sync-btn"
+                  onClick={syncNow}
+                  disabled={isSyncing}
+                >
+                  {isSyncing ? '⏳' : '🔄'} {t('common.syncNow')}
+                </button>
+              )}
+            </span>
+          )}
+
+          <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '12px' }}>
+            {isLoggedIn && user && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                {getRoleBadge(role)}
+                <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
+                  {user.email}
+                </span>
+              </div>
+            )}
+            <button className="lang-toggle" onClick={toggleTheme} style={{ padding: '4px 8px' }}>
+              {theme === 'dark' ? '☀️' : '🌙'}
+            </button>
+            <button className="lang-toggle" onClick={toggleLanguage}>
+              {lang === 'en' ? 'हिंदी' : 'English'}
+            </button>
+            {isLoggedIn && (
+              <button className="lang-toggle" onClick={handleLogout} style={{ background: 'rgba(255, 82, 82, 0.2)', color: 'var(--color-danger)', borderColor: 'rgba(255, 82, 82, 0.4)' }}>
+                Logout
               </button>
             )}
-          </span>
-        )}
-
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          {isLoggedIn && user && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              {getRoleBadge(role)}
-              <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                {user.email}
-              </span>
-            </div>
-          )}
-          <button className="lang-toggle" onClick={toggleTheme} style={{ padding: '4px 8px' }}>
-            {theme === 'dark' ? '☀️' : '🌙'}
-          </button>
-          <button className="lang-toggle" onClick={toggleLanguage}>
-            {lang === 'en' ? 'हिंदी' : 'English'}
-          </button>
-          {isLoggedIn && (
-            <button className="lang-toggle" onClick={handleLogout} style={{ background: 'rgba(255, 82, 82, 0.2)', color: 'var(--color-danger)', borderColor: 'rgba(255, 82, 82, 0.4)' }}>
-              Logout
-            </button>
-          )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Top Master/Nodal Navigation */}
-      {isLoggedIn && (role === 'MASTER_ADMIN' || role === 'NODAL_MANAGER') && (
+      {!isMemberRoute && isLoggedIn && (role === 'MASTER_ADMIN' || role === 'NODAL_MANAGER') && (
         <nav className="main-nav">
           <div className="nav-brand">
             <span className="brand-icon">💪</span>
@@ -146,8 +152,16 @@ function AppContent() {
       )}
 
       {/* Role-based routing */}
-      <main className="main-content" style={location.pathname.startsWith('/admin') ? { padding: 0 } : undefined}>
+      <main className="main-content" style={location.pathname.startsWith('/admin') || isMemberRoute ? { padding: 0 } : undefined}>
         <Routes>
+          <Route
+            path="/member/*"
+            element={
+              <Suspense fallback={<div style={{ padding: '2rem', textAlign: 'center' }}>Loading Member Portal...</div>}>
+                <MemberRoutes />
+              </Suspense>
+            }
+          />
           <Route path="/login" element={<Login />} />
           <Route path="/" element={<Navigate to={isLoggedIn ? getRoleDashboard(role) : "/login"} replace />} />
           

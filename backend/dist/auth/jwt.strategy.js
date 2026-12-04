@@ -23,6 +23,9 @@ let JwtStrategy = class JwtStrategy extends (0, passport_1.PassportStrategy)(pas
         });
     }
     async validate(payload) {
+        if (!payload || payload.role === 'MEMBER' || payload.aud === 'glowrep-member') {
+            throw new common_1.UnauthorizedException('Staff token required');
+        }
         return {
             id: payload.id,
             email: payload.email,

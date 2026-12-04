@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import api from '../../lib/api';
 
 const Login: React.FC = () => {
@@ -196,6 +196,15 @@ const Login: React.FC = () => {
             {loading ? 'Authenticating...' : 'Sign In to Dashboard'}
           </button>
         </form>
+
+        <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--color-border)', textAlign: 'center' }}>
+          <Link
+            to="/member/login"
+            style={{ fontSize: '13px', color: 'var(--color-accent)', fontWeight: 600, textDecoration: 'none' }}
+          >
+            Gym Member? Open Member Portal →
+          </Link>
+        </div>
       </div>
     </div>
   );
