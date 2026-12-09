@@ -30,6 +30,10 @@ const MemberProfile: React.FC = () => {
   const [editStatus, setEditStatus] = useState('');
   const [editExpiry, setEditExpiry] = useState('');
 
+  // Payment link state
+  const [paymentLoading, setPaymentLoading] = useState(false);
+  const [paymentLink, setPaymentLink] = useState('');
+
   const fetchMember = async () => {
     try {
       setLoading(true);
@@ -96,10 +100,6 @@ const MemberProfile: React.FC = () => {
       </div>
     );
   }
-
-  // Payment link state
-  const [paymentLoading, setPaymentLoading] = useState(false);
-  const [paymentLink, setPaymentLink] = useState('');
 
   const handleSendPaymentLink = async () => {
     const amount = prompt('Enter amount in ₹ (e.g., 2999):');
