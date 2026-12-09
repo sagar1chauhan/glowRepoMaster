@@ -11,6 +11,34 @@ export class PaymentsController {
     private readonly databaseService: DatabaseService,
   ) {}
 
+  private async resolveGymAndCity(gymId?: string, cityId?: string): Promise<{ gymId: string; cityId: string }> {
+    if (gymId) {
+      const matched = await this.databaseService.query(
+        'SELECT id, city_id FROM gyms WHERE id = $1 LIMIT 1',
+        [gymId],
+      );
+      if (matched.length > 0) {
+        return { gymId: matched[0].id, cityId: matched[0].city_id };
+      }
+    }
+
+    if (cityId) {
+      const byCity = await this.databaseService.query(
+        'SELECT id, city_id FROM gyms WHERE city_id = $1 LIMIT 1',
+        [cityId],
+      );
+      if (byCity.length > 0) {
+        return { gymId: byCity[0].id, cityId: byCity[0].city_id };
+      }
+    }
+
+    const fallback = await this.databaseService.query('SELECT id, city_id FROM gyms LIMIT 1');
+    if (fallback.length === 0) {
+      throw new Error('No gym configured in database');
+    }
+    return { gymId: fallback[0].id, cityId: fallback[0].city_id };
+  }
+
   /**
    * POST /payments/create-link
    * Creates a Razorpay UPI payment link for a member's subscription.
@@ -19,18 +47,12 @@ export class PaymentsController {
   @Post('create-link')
   async createPaymentLink(@Body() dto: CreatePaymentLinkDto, @Req() req: any) {
     const user = req.user;
-    // Use the logged-in user's gym context if not provided
-    dto.gym_id = dto.gym_id || user.gym_id;
-    dto.city_id = dto.city_id || user.city_id;
-
-    // Fallback for MASTER_ADMIN who may not have gym_id set
-    if (!dto.gym_id) {
-      const gyms = await this.databaseService.query('SELECT id, city_id FROM gyms LIMIT 1');
-      if (gyms.length > 0) {
-        dto.gym_id = gyms[0].id;
-        dto.city_id = dto.city_id || gyms[0].city_id;
-      }
-    }
+    const resolved = await this.resolveGymAndCity(
+      dto.gym_id || user.gym_id,
+      dto.city_id || user.city_id,
+    );
+    dto.gym_id = resolved.gymId;
+    dto.city_id = resolved.cityId;
 
     const paymentRecord = await this.paymentsService.createPaymentLink(dto);
 
@@ -89,17 +111,7 @@ export class PaymentsController {
     @Req() req: any,
   ) {
     const user = req.user;
-    let gymId = user.gym_id;
-    let cityId = user.city_id;
-
-    // Fallback for MASTER_ADMIN who may not have gym_id set
-    if (!gymId) {
-      const gyms = await this.databaseService.query('SELECT id, city_id FROM gyms LIMIT 1');
-      if (gyms.length > 0) {
-        gymId = gyms[0].id;
-        cityId = cityId || gyms[0].city_id;
-      }
-    }
+    const { gymId, cityId } = await this.resolveGymAndCity(user.gym_id, user.city_id);
 
     const result = await this.databaseService.query(
       `INSERT INTO sales (gym_id, city_id, amount, payment_method, status, notes)

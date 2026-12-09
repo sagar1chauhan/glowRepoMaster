@@ -1,6 +1,4 @@
 # Environment variables (keep .env.example tracked)
-.env
-.env.*
 !.env.example
 
 # Dependencies
@@ -23,7 +21,6 @@ lerna-debug.log*
 # Local / OS / IDE
 *.local
 .DS_Store
-.vscode/*
 !.vscode/extensions.json
 .idea/
 *.suo
@@ -31,3 +28,4 @@ lerna-debug.log*
 *.njsproj
 *.sln
 *.sw?
+config.bat

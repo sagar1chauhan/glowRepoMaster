@@ -5,6 +5,7 @@ export declare class PaymentsController {
     private readonly paymentsService;
     private readonly databaseService;
     constructor(paymentsService: PaymentsService, databaseService: DatabaseService);
+    private resolveGymAndCity;
     createPaymentLink(dto: CreatePaymentLinkDto, req: any): Promise<import("./payments.service").PaymentRecord>;
     handleWebhook(body: any, signature: string, req: any): Promise<{
         status: string;
